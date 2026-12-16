@@ -6,7 +6,7 @@ Un jeu de cartes : classez les films du plus ancien au plus récent. Le code est
 
 **[Jouer en ligne](https://littleblackman.github.io/timeline/)**
 
-![Le jeu : trois cartes de films à classer, devant une horloge](assets/image/preview.jpg)
+![Le jeu : trois affiches de films à classer, devant une horloge](assets/image/preview.jpg)
 
 ## Règles
 
@@ -34,7 +34,15 @@ Ouvrez ensuite `index.html` dans un navigateur. Il n'y a rien à installer et au
 | `js/gameManager.js` | Les niveaux, les points et les jokers |
 | `js/main.js` | Démarre la partie |
 
-Pour ajouter un film, recopiez son identifiant Wikidata (par exemple `Q83495` pour *Matrix*) dans `js/films.js`. L'affiche est facultative : sans elle, la carte a un fond de couleur.
+### Ajouter un film
+
+Ajoutez une ligne dans `js/films.js`, avec l'identifiant Wikidata du film (`Q83495` pour *Matrix*) et l'adresse de son affiche :
+
+```js
+Q83495: "/pEoqbqtLc4CcwDUDqxmEDSWpWTZ.jpg", // Matrix
+```
+
+L'adresse de l'affiche est le champ `poster_path` de l'API TMDB. Elle est facultative : avec `""`, la carte a un fond de couleur.
 
 ## Suivre le cours
 
@@ -42,7 +50,7 @@ La version actuelle est la dernière étape. Les précédentes montrent comment 
 
 | Branche | Année | Étape |
 |---|---|---|
-| `06_vanilla_js` | 2026 | Version actuelle : JavaScript pur et données de Wikidata |
+| `06_vanilla_js` | 2026 | Version actuelle : JavaScript pur, données de Wikidata et affiches de TMDB |
 | `05_bonus_difficulty` | 2019 | Ajouter les niveaux, les points et les jokers |
 | `04_customize_html_css` | 2019 | Soigner la présentation |
 | `03_finish_game` | 2019 | Terminer la boucle de jeu |
@@ -55,6 +63,8 @@ La version actuelle est la dernière étape. Les précédentes montrent comment 
 - Interroger une API avec `fetch`, `async` et `await`, et gérer les pannes
 - Créer des éléments à partir d'une balise `<template>`
 - Trier par glisser-déposer, à la souris et au doigt, avec les événements `pointer`
+- Jouer une animation CSS une seule fois, avec `animationend`
+- Prévoir une solution de secours quand une image ne se charge pas
 - Mélanger une liste avec l'algorithme de Fisher-Yates
 
 ## Pour aller plus loin
@@ -78,5 +88,5 @@ Pour les lancer, il faut une clé de l'API [TMDB](https://www.themoviedb.org/set
 ## Crédits
 
 - Données des films : [Wikidata](https://www.wikidata.org), licence CC0.
-- Affiches : [TMDB](https://www.themoviedb.org). Elles appartiennent à leurs ayants droit et ne sont pas copiées dans ce dépôt. *This product uses the TMDB API but is not endorsed or certified by TMDB.*
+- Affiches : [TMDB](https://www.themoviedb.org). Elles appartiennent à leurs ayants droit et n'apparaissent dans ce dépôt que sur la capture d'écran. *This product uses the TMDB API but is not endorsed or certified by TMDB.*
 - Image de fond : image de 2019, d'origine non retrouvée (fichier `time-2034990_1920.jpg`, sans doute Pixabay).
