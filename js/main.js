@@ -1,8 +1,2 @@
-$(function() {
-
-    // create game
-    let game = new GameManager('handPlayer', moviedb, apiKey, 'dev');
-    game.startGame(EventController);
-
-
-});
+const game = new GameManager();
+game.start();

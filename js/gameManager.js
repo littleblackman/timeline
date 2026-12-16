@@ -1,311 +1,146 @@
-class GameManager
-{
-    constructor(handPlayer, moviedb, apiKey, mode) {
-        this.eventController = new EventController(this);
-        this.myAnimation     = new AnimationElement();
-        this.handPlayer = handPlayer;
-        this.moviedb    = moviedb;
-        this.apiKey     = apiKey;
-        this.cards      = new Array();
-        this.movies     = new Array();
+const LAST_ROUND = 10;
+const JOKERS = 7;
 
-        this.nbMovies = 0;
-        this.win = 1;
+/**
+ * Renvoie une copie mélangée de la liste (mélange de Fisher-Yates)
+ */
+function shuffle(list) {
+    const copy = [...list];
+    for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+}
 
-        this.initValues();
+class GameManager {
+    constructor() {
+        this.hand = document.querySelector("#handPlayer");
+        this.message = document.querySelector("#resultMessage");
+        this.validButton = document.querySelector("#validAnswerButton");
+        this.nextButton = document.querySelector("#nextButton");
 
-        this.mode = mode;
-
-        //this.startGame(this.eventController);
+        this.validButton.addEventListener("click", () => this.checkResult());
+        this.nextButton.addEventListener("click", () => this.next());
+        makeSortable(this.hand, () => this.isSorting);
     }
 
-    // initValues
-    initValues()
-    {
-        this.point  = 0;
-        this.round  = 1;
-        this.limit  = 3;
-        this.limit2 = 4
-        this.step   = 20;
-        this.jokerStock = 7;
-    }
+    // les 6 premiers niveaux ont 3 cartes et valent 20 points, les suivants 4 cartes et 25 points
+    get nbCards() { return this.round > 6 ? 4 : 3; }
+    get step()    { return this.round > 6 ? 25 : 20; }
 
-    // create the cards
-    createCards()
-    {
+    // nouvelle partie
+    async start() {
+        this.point = 0;
+        this.round = 1;
+        this.jokers = JOKERS;
+        this.cards = [];
+        this.isSorting = false;
+        this.next = () => this.start();
 
-        let cards = new Array();
-        let originCard = new Card(0);
-        cards[0] = originCard;
-        for(let i = 1; i < this.limit; i++) {
-            let card = new Card(i);
-            card.appendCard();
-            cards[i] = card;
+        this.hand.replaceChildren();
+        this.validButton.hidden = true;
+        this.nextButton.hidden = true;
+        this.showInfos();
+        this.showMessage("Recherche des films sur Wikidata…");
+
+        try {
+            // une seule demande suffit pour toute la partie
+            this.movies = shuffle(await fetchMovies(shuffle(FILMS).slice(0, 60)));
+        } catch (error) {
+            console.error(error);
+            this.showMessage("Wikidata ne répond pas. Vérifiez votre connexion, puis réessayez.", "lost");
+            this.showNext("Réessayer");
+            return;
         }
-        this.cards = cards;
+        this.startRound();
     }
 
-    // retrieve a card
-    retrieveCard(card_id)
-    {
-        let id = parseInt(card_id);
-        let cards = this.cards;
-        return cards[id];
+    startRound() {
+        this.cards = this.drawMovies(this.nbCards).map(movie => new Card(movie, this));
+        this.hand.replaceChildren(...this.cards.map(card => card.element));
+        this.isSorting = false;
+        this.nextButton.hidden = true;
+        this.showInfos();
+        this.showMessage("Cliquez sur chaque carte pour découvrir les films.");
     }
 
-    deleteCard(card_id)
-    {
-        let id = parseInt(card_id);
-        let cards = this.cards;
-        delete cards[id];
-    }
-
-    // init the event listenner
-    initEvents()
-    {
-        this.eventController.init();
-    }
-
-    // find a random id movie
-    findRandomMovie(card_id){
-         let game = this;
-         let latestMovieUrl = "https://api.themoviedb.org/3/movie/latest";
-         $.get(latestMovieUrl, { api_key : apiKey} ).done(function(data) {
-           let latestMovieId = data.id;
-
-           // random movie id
-           let randomId = Math.floor(Math.random() * 1000) + 1  ;
-           game.retrieveMovie(card_id, randomId);
-       });
-    }
-
-    // retrieve a movie
-    retrieveMovie(card_id, randomId)
-    {
-        let currentCard = this.retrieveCard(card_id);
-        let game        = this;
-        let url         = game.moviedb+randomId;
-
-        // retrieve the movie
-        $.get(
-            url,{ api_key : game.apiKey, language : "fr" }
-        ).done(function (data) {
-
-            // if there is no poster to show select another movie
-            if(data.poster_path == null) {
-                game.findRandomMovie(card_id);
+    // tire des films de la pioche, tous d'années différentes
+    drawMovies(nb) {
+        const drawn = [];
+        for (const movie of this.movies) {
+            if (drawn.length < nb && drawn.every(other => other.year !== movie.year)) {
+                drawn.push(movie);
             }
-
-            // hydrate card
-            currentCard.hydrateFromMovie(data);
-
-            currentCard.appendElementMovie();
-
-            // add img and return it
-            currentCard.returnCard();
-            $("#imgTarget-"+card_id).addClass('cardMovie');
-
-            game.nbMovies = game.nbMovies+1;
-
-            if(game.nbMovies  === game.limit) {
-                game.startSortableParty();
-            }
-
-        // if case of 404 select another movie
-        }).fail(function(e){
-            game.findRandomMovie(card_id);
-        });
+        }
+        this.movies = this.movies.filter(movie => !drawn.includes(movie));
+        return drawn;
     }
 
-    // start game when all cards are founded
-    startSortableParty()
-    {
-        // stop card cardAnimation
-        $('.card').removeClass('cardAnimation');
-
-        // active sortable
-        this.eventController.sortableInit();
-
-        // show button validation
-        $('#validAnswerButton').show();
+    onFlip() {
+        this.showInfos();
+        if (this.cards.every(card => card.isFlipped)) {
+            this.isSorting = true;
+            this.hand.classList.add("sorting");
+            this.validButton.hidden = false;
+            this.showMessage("Classez les films, du plus ancien au plus récent.");
+        }
     }
 
-    // reset data when game continue
-    gameContinue()
-    {
+    useJoker(card) {
+        if (this.jokers === 0 || card.isYearVisible) return;
+        this.jokers--;
+        card.showYear();
+        this.showInfos();
+    }
 
-        //removeClass
-        $(".imgTarget").removeClass('cardMovie');
-        $('.card').addClass('cardAnimation');
+    checkResult() {
+        this.isSorting = false;
+        this.hand.classList.remove("sorting");
+        this.validButton.hidden = true;
+        this.cards.forEach(card => card.showYear());
 
-        // remove cards
-        for(let i = 1; i < this.limit; i++) {
-            $('#cardContainer-'+i).remove();
+        // on lit l'ordre des cartes à l'écran
+        const years = [...this.hand.children].map(element => this.cards.find(card => card.element === element).movie.year);
+        const isSorted = years.every((year, i) => i === 0 || years[i - 1] < year);
+
+        if (!isSorted) {
+            this.showMessage(`Perdu ! Votre score : ${this.point} points.`, "lost");
+            this.next = () => this.start();
+            this.showNext("Recommencer");
+            return;
         }
 
-        // restore cards
-        this.cards = new Array();
-
-        // remove img0
-        $('#img0').remove();
-
-        this.eventController.stopEvent();
-
-        $('.partyButton').hide();
-
-        // start game
-        this.startGame();
-
-    }
-
-
-    startGame()
-    {
-
-        $('.cardElement').empty();
-
-        $('.jokerButton').hide();
-
-        $('#result').css('backgroundColor', "rgba(255, 255, 255, 0.90)");
-        $('#resultMessage').empty().show();
-
-        $('#jokerStock').html(this.jokerStock);
-
-        $('#validAnswerButton').hide();
-
-        // remove Cardelement
-        if(this.mode != "dev") {
-            $('.cardElement').hide();
+        this.point += this.step;
+        if (this.round === LAST_ROUND) {
+            this.showMessage(`Bravo, vous avez terminé les ${LAST_ROUND} niveaux avec ${this.point} points !`, "won");
+            this.next = () => this.start();
+            this.showNext("Rejouer");
         } else {
-            console.log('--------');
-
-            console.log('mode = dev');
-            console.log('start game');
-            // show vars
-            console.log('point: '+this.point);
-            console.log('round: '+this.round);
-            console.log('limit: '+this.limit);
-            console.log('step: '+this.step);
-            console.log('win: '+this.win);
-            console.log('nbMovies: '+this.nbMovies);
-            console.log('--------');
+            this.showMessage("Gagné !", "won");
+            this.next = () => { this.round++; this.startRound(); };
+            this.showNext("Continuer");
         }
-
-
-        $('.card').addClass('cardAnimation');
-        this.createCards();
-        this.initEvents();
-
-        // init for each set
-        this.win = 1;
-        this.nbMovies = 0;
-
+        this.showInfos();
     }
 
-    // verif result
-    checkResult()
-    {
-        let game = this;
-
-        var sorted = $( "#handPlayer" ).sortable( "toArray");
-        var sorted_dateKey = new Array();
-
-        // create the sorted_dateKey
-        for(let i = 0; i<sorted.length; i++)
-        {
-            let sorted_id = sorted[i].split('-')[1];
-            let currentCard = game.retrieveCard(sorted_id);
-
-            sorted_dateKey[i] = currentCard.dateKey;
-
-            // show cardElement
-            $('.cardElement').show();
-
-        }
-
-        // compare dateKey
-        for(let j= 0; j<sorted_dateKey.length; j++)
-        {   if(sorted_dateKey[j+1]) {
-              // if first datekey is bigger than next
-              if(sorted_dateKey[j] > sorted_dateKey[j+1]) {
-                 game.win = 0
-              }
-          }
-        }
-
-        this.calculResult();
+    showNext(label) {
+        this.nextButton.textContent = label;
+        this.nextButton.hidden = false;
+        this.nextButton.focus();
     }
 
-    showPointAndRound()
-    {
-        $('#points').html(this.point);
-        $('#round').html(this.round);
+    showMessage(text, status = "") {
+        this.message.textContent = text;
+        this.message.className = status;
     }
 
-    // calcul result
-    calculResult()
-    {
-        let win   = this.win
-        let point = this.point;
-        let step  = this.step;
-        let round = this.round;
-        let resultMessage;
-        let limit = this.limit;
-        let game = this;
-
-        var targetcolor;
-
-        // if win == 1
-        if(win == 1)
-        {
-            // calcul point
-            point = point + step;
-            round ++;
-
-            // step and round
-            if(round > 6)  {
-                step = 25;
-                limit = game.limit2;
-            };
-
-            if( round == 11 )
-            {
-                alert('game over');
-            }
-
-            // resultMessage
-            resultMessage = '<h2>Gagné</h2>';
-            $('#goOn').show();
-
-            targetcolor = "#82E765";
-
-            // update data
-            game.point = point;
-            game.round = round;
-            game.limit = limit;
-            game.step  = step;
-
-
-        } else {
-            // resultMessage
-            resultMessage = '<h2>Perdu</h2>';
-            $('#newGame').show();
-
-            // init value
-            this.initValues();
-
-            targetcolor = "#E78865";
+    showInfos() {
+        document.querySelector("#points").textContent = this.point;
+        document.querySelector("#round").textContent = `${this.round} / ${LAST_ROUND}`;
+        document.querySelector("#jokerStock").textContent = this.jokers;
+        for (const card of this.cards) {
+            card.find(".joker").hidden = this.jokers === 0 || card.isYearVisible;
         }
-
-        // show bar information result
-        $('#validAnswerButton').hide();
-        this.myAnimation.swapColor('result', targetcolor);
-        this.myAnimation.showHtml('resultMessage', resultMessage);
-
-
-
-        this.showPointAndRound();
-
     }
-
 }

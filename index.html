@@ -2,85 +2,58 @@
 <html lang="fr">
 <head>
     <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>ANACHRONIE CINEMA</title>
-
-    <script src="js/jQuery/jQuery-3-3-1.js"></script>
-    <script src="js/jQuery-ui-1.12.1/jquery-ui.min.js"></script>
-    <link href="https://fonts.googleapis.com/css?family=Montserrat:300" rel="stylesheet">
-    <link rel="stylesheet" href="assets/Skeleton-2.0.4/css/normalize.css"/>
-    <link rel="stylesheet" href="assets/Skeleton-2.0.4/css/skeleton.css"/>
-    <link rel="stylesheet" href="assets/css/style.css"/>
-    <script src="js/config.js"></script>
+    <title>Anachronie Cinéma</title>
+    <meta name="description" content="Classez les films du plus ancien au plus récent.">
+    <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
     <header>
-        <h1>ANACHRONIE MOVIE</h1>
-
-        <div>
-            <span id="jokerStock"></span>
-            <img src="assets/image/joker.png" alt="Joker" id="jokerMenu" title="Utiliser un joker pour avoir les informations de la carte"/>
-        </div>
-
-        <div>
-            <span class="gameTxt">Points</span>
-            <span id="points" class="gameInfo">0</span>
-        </div>
-        <div>
-            <span class="gameTxt">Niveau</span>
-            <span id="round" class="gameInfo">1</span>
-        </div>
+        <h1>Anachronie Cinéma</h1>
+        <p>Jokers <b id="jokerStock"></b></p>
+        <p>Points <b id="points"></b></p>
+        <p>Niveau <b id="round"></b></p>
     </header>
 
-    <div id="result" class="row">
-        <div class="two columns">
-            <button id="validAnswerButton">VALIDER LE CLASSEMENT</button>
-            <button class="partyButton" id="goOn">CONTINUER</button>
-            <button id="newGame" class="partyButton">RECOMMENCER</button>
+    <main>
+        <div id="result">
+            <p id="resultMessage" role="status"></p>
+            <button id="validAnswerButton" hidden>Valider le classement</button>
+            <button id="nextButton" hidden></button>
         </div>
-        <div class="eight columns">
-            <div id="resultMessage"></div>
-        </div>
-    </div>
 
-    <br style="clear: both"/>
+        <div id="handPlayer"></div>
 
-    <div id="handPlayer" class="hand">
-          <div class="cardContainer" id="cardContainer-0">
-              <div class="card" id="card-0">
-                  <div id="imgTarget-0" class="imgTarget"></div>
-                  <div class="getCardButton" id="getCardButton-0">
-                    <br/>
-                    Cliquez<br/>ici!
-                  </div>
-              </div>
-              <div class="cardElement" id="cardElement-0">
-              </div>
-              <div id="joker-0" class="jokerButton">
-                  <img src="assets/image/joker.png" alt="Joker" class="jokerImgCard" title="Utiliser un joker pour voir les informations de la carte"/>
-              </div>
-          </div>
-    </div>
+        <section id="rules">
+            <h2>Comment jouer</h2>
+            <p>Retournez les cartes, puis faites-les glisser pour classer les films du plus ancien au plus récent. Les flèches de chaque carte marchent aussi.</p>
+            <p>Un doute ? Un joker dévoile l'année d'un film. Une erreur, et la partie recommence au niveau 1.</p>
+        </section>
+    </main>
 
-    <div id="validAnswer">
-        <h2>ACTION</h2>
-        Sélectionnez un film pour chaque carte.
-        Classez les dans l'ordre chronologique.
-        Et validez votre choix.<br/>
-        <b>Continuez pour atteindre le niveau 10</b>
-        <br/>
-        besoin d'un coup de pouce ?
-        Cliquez sur le Joker ;-)
-    </div>
+    <footer>Données : <a href="https://www.wikidata.org">Wikidata</a> (CC0)</footer>
 
+    <template id="cardTemplate">
+        <article class="card">
+            <button class="cardBack">Cliquez ici !</button>
+            <div class="cardFront" tabindex="-1" hidden>
+                <p class="year"></p>
+                <h2 class="title"></h2>
+                <p class="director"></p>
+                <div class="actions">
+                    <button class="left" aria-label="Déplacer vers la gauche">←</button>
+                    <button class="joker" title="Utiliser un joker pour voir l'année">Joker</button>
+                    <button class="right" aria-label="Déplacer vers la droite">→</button>
+                </div>
+            </div>
+        </article>
+    </template>
 
-    <script src="js/config.js"></script>
+    <script src="js/films.js"></script>
+    <script src="js/wikidata.js"></script>
+    <script src="js/sortable.js"></script>
     <script src="js/card.js"></script>
-    <script src="js/eventController.js"></script>
-    <script src="js/myAnimation.js"></script>
     <script src="js/gameManager.js"></script>
     <script src="js/main.js"></script>
-
 </body>
 </html>

@@ -1,101 +1,60 @@
-
 /**
- * Class card
+ * Une carte : face cachée au départ, puis un film
  */
 class Card {
-  constructor(id) {
+    constructor(movie, game) {
+        this.movie = movie;
+        this.game = game;
+        this.isFlipped = false;
+        this.isYearVisible = false;
+        this.createElement();
+    }
 
-    // card attributs
-    this.id = id;
-    this.containerId;
-    this.cardId;
-    this.imgTarget;
-    this.getCardButton;
-    this.cardElementId;
+    createElement() {
+        this.element = document.querySelector("#cardTemplate").content.firstElementChild.cloneNode(true);
 
-    // movie informations
-    this.imgSrc;
-    this.title;
-    this.dateKey;
-    this.release_date;
+        this.find(".cardBack").addEventListener("click", () => this.flip());
+        this.find(".joker").addEventListener("click", () => this.game.useJoker(this));
+        this.find(".left").addEventListener("click", event => this.move(-1, event.currentTarget));
+        this.find(".right").addEventListener("click", event => this.move(1, event.currentTarget));
+    }
 
-    this.deg = 0;
+    find(selector) {
+        return this.element.querySelector(selector);
+    }
 
-    this.setIdCss();
-  }
+    flip() {
+        this.isFlipped = true;
+        const { title, directors } = this.movie;
 
-  setIdCss() {
-    this.containerId = "cardContainer-" + this.id;
-    this.cardId = "card-" + this.id;
-    this.imgTarget = "imgTarget-" + this.id;
-    this.getCardButton = "getCardButton-" + this.id;
-    this.cardElementId = "cardElement-" + this.id;
-  }
+        // une couleur par film, calculée à partir de son identifiant
+        this.element.style.setProperty("--hue", Number(this.movie.id.slice(1)) % 360);
+        this.element.classList.add("flipped");
 
-  appendCard() {
-    let origin = $('#handPlayer > .cardContainer').last();
-    let newCont = origin.clone();
+        this.find(".title").textContent = title;
+        this.find(".director").textContent = directors.length > 2
+            ? directors[0] + " et autres"
+            : directors.join(" et ");
+        this.find(".cardBack").hidden = true;
+        this.find(".cardFront").hidden = false;
+        this.find(".cardFront").focus();
 
-    newCont.attr('id', 'cardContainer-' + this.id);
-    newCont.children(':first-child').attr('id', 'card-' + this.id);
-    newCont.children(':first-child').children(':first-child').attr('id', 'imgTarget-' + this.id);
-    newCont.children(':first-child').children(':first-child').next().attr('id', 'getCardButton-' + this.id);
-    newCont.children('.cardElement').attr('id', 'cardElement-' + this.id);
-    newCont.children('.cardElement').next().attr('id', 'joker-' + this.id);
+        this.game.onFlip();
+    }
 
+    showYear() {
+        this.isYearVisible = true;
+        this.find(".year").textContent = this.movie.year;
+        this.find(".joker").hidden = true;
+    }
 
-    $('#handPlayer').append(newCont);
-  }
+    // déplace la carte d'une place, avec les boutons
+    move(direction, button) {
+        const neighbour = direction < 0 ? this.element.previousElementSibling : this.element.nextElementSibling;
+        if (!neighbour || !this.game.isSorting) return;
 
-  hydrateFromMovie(data)
-  {
-      this.imgSrc = "https://image.tmdb.org/t/p/w500"+data.poster_path;
-      this.title  = data.title;
-      this.dateKey = data.release_date.replace(/-/g, '');
-      this.release_date = data.release_date;
-
-      this.releaseDateFormat = $.datepicker.formatDate('dd M yy', new Date(this.release_date));
-
-  }
-
-  appendElementMovie()
-  {
-      $('#'+this.containerId+' > .cardElement').html('<h6>'+this.title+'</h6><br/>'+this.releaseDateFormat);
-  }
-
-  showCardElement()
-  {
-    $('#cardElement-'+this.id).show();
-  }
-
-  rotate(element)
-  {
-      this.deg = this.deg + 10;
-      element.css("transform", "rotate("+this.deg+"deg)");
-  }
-
-
-  returnCard()
-  {
-      let $card = $('#card-'+this.id).addClass('cardAnimation');
-
-      $card.addClass('cardAnimation');
-
-      let img = $('<img />').attr({
-          'id': 'img'+this.id,
-          'src': this.imgSrc ,
-          'alt': 'poster',
-          'width': 250,
-          'height': 350,
-      }).appendTo("#imgTarget-"+this.id).fadeIn();
-
-  }
-
-
-
-
-
-
-
-
+        if (direction < 0) neighbour.before(this.element);
+        else neighbour.after(this.element);
+        button.focus();
+    }
 }

@@ -1,86 +1,71 @@
 /* ----------------------------- */
-/*  TimeLine cinema project
+/*  Anachronie Cinéma            */
 /* ----------------------------- */
 
-/* common parts of document */
-body {font-family: Montserrat, sans-serif;
-      background: url("../image/time-2034990_1920.jpg") no-repeat center fixed;
-     -webkit-background-size: cover;
-     background-size: cover
-    }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
-
-/*** HEADER *********/
-h1 {font-weight: 700; color: black; }
-header {
-         display: flex ;
-         justify-content: space-around;
-         flex-wrap: wrap;
-         padding-top: 20px;
-         background-color: rgba(255, 255, 255, 0.8);
-         width: 100%
-       }
-.gameInfo { padding: 8px; font-weight: 800; border: 4px solid grey; padding: 18px; background-color: white;}
-.gameTxt { font-size: 1.6em; font-weight: 800; margin-right: 10px;}
-hr { border: 2px solid white;}
-#jokerMenu { width: 50px; height: 50px; }
-#jokerStock{ font-size: 1.6em; font-weight: 800; padding: 6px; }
-
-
-/***** card & handplayer ******/
-.hand { display: flex ;
-        justify-content: space-around;
-        flex-wrap: wrap;
-        background-color:
-        rgba(255, 255, 255, 0.2);
-      }
-.card { border: 1px solid black;
-        width: 250px; height: 350px; border-radius: 20px;
-        position: relative; overflow: hidden;
-        background-color: black;
-      }
-.cardContainer { width: 250px; height: 350px; border: 1px solid black; border-radius: 20px; margin: 20px; position: relative;}
-.shadowIn { box-shadow: -1px 2px 10px 3px rgba(255, 255, 255, 0.7) inset;}
-.getCardButton {  border: 10px dashed silver;
-                  border-radius: 100px;
-                  margin: 0 auto;
-                  width: 100px; height: 100px; margin-top: 100px;
-                  text-align: center;
-                  color: silver;
-                  cursor: pointer;
-                }
-.imgTarget { width: 250px; height: 350px; position: absolute; z-index: 10; pointer-events: none;}
-.active { border: 3px solid green}
-.cardMovie { pointer-events: initial; cursor: move}
-.cardAnimation {   animation-name: returnCard; animation-duration: 0.3s;}
-
-.cardElement { text-align: center; position: absolute; z-index: 99; background-color: white; width: 250px; top:150px; padding: 4px 0px}
-.cardElement h6 { display: inline; font-weight: bold}
-
-.jokerImgCard {height: 30px; width: 30px; margin-left: 5px; margin-top: 3px}
-.jokerButton { position: absolute; z-index: 100; top: 290px; left: 10px; background-color: black; border-radius: 300px; height: 40px; width: 40px; cursor: pointer; }
-
-@keyframes returnCard {
-  0% {
-    transform: perspective(800px) rotateY(0deg);
-  }
-  100% {
-    transform: perspective(800px) rotateY(180deg);
-  }
+body {
+    margin: 0; min-height: 100vh;
+    font: 17px/1.5 system-ui, sans-serif; color: #1c1712;
+    background: #2a211a url("../image/time-2034990_1920.jpg") no-repeat center / cover fixed;
 }
 
+/*** en-tête ***/
+header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 28px; padding: 12px 28px; background: rgba(255, 255, 255, 0.92); }
+header p { margin: 0; }
+header b { font-size: 1.3em; margin-left: 4px; }
+h1 { margin: 0 auto 0 0; font-size: 1.6em; }
 
-/*** information game nav *****/
+/*** message et boutons ***/
+#result { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px 20px; min-height: 76px; padding: 12px 20px; background: rgba(28, 23, 18, 0.85); color: white; }
+#resultMessage { margin: 0; font-size: 1.15em; }
+#resultMessage.won { color: #9be985; }
+#resultMessage.lost { color: #ffab91; }
+button { padding: 8px 16px; border: 0; border-radius: 8px; background: #e0a82e; color: #1c1712; font: inherit; font-weight: 600; cursor: pointer; }
+button:hover { background: #f3c050; }
+:focus-visible { outline: 3px solid white; outline-offset: 2px; }
 
+/*** cartes ***/
+#handPlayer { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; min-height: 350px; margin: 36px 20px; }
+.card { width: 240px; height: 340px; border-radius: 18px; overflow: hidden; background: #1c1712; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); }
+.card.flipped { animation: returnCard 0.35s; background: linear-gradient(160deg, hsl(var(--hue) 55% 38%), hsl(var(--hue) 60% 16%)); }
+.cardBack { width: 100%; height: 100%; border-radius: 18px; border: 8px dashed #8a7a63; background: none; color: #e8dcc8; }
+.cardBack:hover { background: #33291f; border-color: #e0a82e; }
+.cardBack:focus-visible { outline-offset: -8px; }
+.cardFront { display: flex; flex-direction: column; height: 100%; padding: 18px; color: white; text-align: center; outline: 0; }
+.year { min-height: 1.5em; margin: 0; font-size: 1.7em; font-weight: 700; color: #ffd978; }
+.title { margin: auto 0 8px; font-size: 1.35em; line-height: 1.25; overflow-wrap: break-word; }
+.director { margin: 0 0 auto; opacity: 0.85; }
+.actions { display: flex; justify-content: space-between; gap: 6px; }
+.actions button { padding: 6px 12px; background: rgba(255, 255, 255, 0.9); }
+.left, .right { visibility: hidden; }
+.sorting .left, .sorting .right { visibility: visible; }
+.sorting .card { cursor: grab; touch-action: none; user-select: none; }
+.sorting .card.dragged { cursor: grabbing; opacity: 0.75; outline: 4px solid #ffd978; }
 
-#result { background-color: rgba(255, 255, 255, 0.90); height: 60px; padding-top: 4px; border-top: 2px solid white; border-bottom: 2px solid white}
-#resultMessage { text-align: center; }
-#validAnswer {  text-align: center;
-                background-color: rgba(255, 255, 255, 0.8);
-                padding: 10px;
-                margin-top: 10px;
-              }
-#newGame {display: none}
-#goOn { display: none}
-button { border-radius: 0px; margin: 10px 0px 10px 0px; border: 0px black solid; background-color: black; font-weight: bold; color: white;}
-button:hover { color: red}
+@keyframes returnCard {
+    from { transform: perspective(800px) rotateY(90deg); }
+    to   { transform: perspective(800px) rotateY(0deg); }
+}
+@media (prefers-reduced-motion: reduce) { .card.flipped { animation: none; } }
+
+/*** règles ***/
+#rules { max-width: 720px; margin: 0 auto 28px; padding: 16px 28px; border-radius: 12px; background: rgba(255, 255, 255, 0.9); }
+#rules h2 { margin: 0; font-size: 1.15em; }
+#rules p { margin: 6px 0; }
+footer { padding: 10px; text-align: center; background: rgba(28, 23, 18, 0.85); color: white; }
+footer a { color: #ffd978; }
+
+/*** téléphone : deux cartes par ligne ***/
+@media (max-width: 560px) {
+    header { padding: 10px 14px; gap: 2px 16px; }
+    h1 { width: 100%; font-size: 1.3em; }
+    #handPlayer { gap: 12px; margin: 16px 10px; }
+    .card { width: calc(50% - 6px); height: 250px; }
+    .cardFront { padding: 10px; }
+    .title { font-size: 1.05em; }
+    .director { font-size: 0.9em; }
+    .actions button { padding: 6px 8px; font-size: 0.85em; }
+    #rules { margin: 0 10px 20px; padding: 14px 16px; }
+}
