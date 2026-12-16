@@ -31,7 +31,10 @@ class Card {
 
         // une couleur par film, calculée à partir de son identifiant
         this.element.style.setProperty("--hue", Number(this.movie.id.slice(1)) % 360);
-        this.element.classList.add("flipped");
+        this.element.classList.add("flipped", "flipping");
+
+        // on retire la classe à la fin, sinon l'animation recommence à chaque déplacement de la carte
+        this.element.addEventListener("animationend", () => this.element.classList.remove("flipping"), { once: true });
 
         this.find(".title").textContent = title;
         this.find(".director").textContent = directors.length > 2
