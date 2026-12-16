@@ -1,3 +1,5 @@
+const POSTER_URL = "https://image.tmdb.org/t/p/w342";
+
 /**
  * Une carte : face cachée au départ, puis un film
  */
@@ -35,11 +37,22 @@ class Card {
         this.find(".director").textContent = directors.length > 2
             ? directors[0] + " et autres"
             : directors.join(" et ");
+        this.showPoster();
         this.find(".cardBack").hidden = true;
         this.find(".cardFront").hidden = false;
         this.find(".cardFront").focus();
 
         this.game.onFlip();
+    }
+
+    // sans affiche, ou si elle ne se charge pas, la carte garde son fond de couleur
+    showPoster() {
+        const path = FILMS[this.movie.id];
+        if (!path) return;
+
+        const poster = this.find(".poster");
+        poster.addEventListener("load", () => this.element.classList.add("withPoster"));
+        poster.src = POSTER_URL + path;
     }
 
     showYear() {
