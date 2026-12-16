@@ -21,20 +21,20 @@ Un jeu de cartes : classez les films du plus ancien au plus récent. Le code est
 git clone https://github.com/littleblackman/timeline.git
 ```
 
-Ouvrez ensuite `index.html` dans un navigateur. Il n'y a rien à installer et aucune clé à demander, mais il faut une connexion internet : les films viennent de [Wikidata](https://www.wikidata.org).
+Ouvrez ensuite `index.html` dans un navigateur. Il n'y a rien à installer et aucune clé à demander, mais il faut une connexion internet : les films viennent de [Wikidata](https://www.wikidata.org) et les affiches de [TMDB](https://www.themoviedb.org).
 
 ## Organisation du code
 
 | Fichier | Rôle |
 |---|---|
-| `js/films.js` | La liste des films du jeu : leurs identifiants Wikidata |
+| `js/films.js` | La liste des films du jeu : identifiants Wikidata et adresses des affiches |
 | `js/wikidata.js` | Demande les titres, les dates et les réalisateurs |
 | `js/card.js` | Une carte |
 | `js/sortable.js` | Le tri par glisser-déposer |
 | `js/gameManager.js` | Les niveaux, les points et les jokers |
 | `js/main.js` | Démarre la partie |
 
-Pour ajouter un film, recopiez son identifiant Wikidata (par exemple `Q83495` pour *Matrix*) dans `js/films.js`.
+Pour ajouter un film, recopiez son identifiant Wikidata (par exemple `Q83495` pour *Matrix*) dans `js/films.js`. L'affiche est facultative : sans elle, la carte a un fond de couleur.
 
 ## Suivre le cours
 
@@ -78,4 +78,5 @@ Pour les lancer, il faut une clé de l'API [TMDB](https://www.themoviedb.org/set
 ## Crédits
 
 - Données des films : [Wikidata](https://www.wikidata.org), licence CC0.
+- Affiches : [TMDB](https://www.themoviedb.org). Elles appartiennent à leurs ayants droit et ne sont pas copiées dans ce dépôt. *This product uses the TMDB API but is not endorsed or certified by TMDB.*
 - Image de fond : image de 2019, d'origine non retrouvée (fichier `time-2034990_1920.jpg`, sans doute Pixabay).

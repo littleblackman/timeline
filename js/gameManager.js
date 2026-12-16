@@ -46,7 +46,7 @@ class GameManager {
 
         try {
             // une seule demande suffit pour toute la partie
-            this.movies = shuffle(await fetchMovies(shuffle(FILMS).slice(0, 60)));
+            this.movies = shuffle(await fetchMovies(shuffle(Object.keys(FILMS)).slice(0, 60)));
         } catch (error) {
             console.error(error);
             this.showMessage("Wikidata ne répond pas. Vérifiez votre connexion, puis réessayez.", "lost");

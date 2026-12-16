@@ -27,13 +27,19 @@ button:hover { background: #f3c050; }
 :focus-visible { outline: 3px solid white; outline-offset: 2px; }
 
 /*** cartes ***/
-#handPlayer { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; min-height: 350px; margin: 36px 20px; }
-.card { width: 240px; height: 340px; border-radius: 18px; overflow: hidden; background: #1c1712; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); }
+#handPlayer { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; min-height: 360px; margin: 36px 20px; }
+.card { position: relative; width: 240px; height: 360px; border-radius: 18px; overflow: hidden; background: #1c1712; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5); }
 .card.flipped { animation: returnCard 0.35s; background: linear-gradient(160deg, hsl(var(--hue) 55% 38%), hsl(var(--hue) 60% 16%)); }
 .cardBack { width: 100%; height: 100%; border-radius: 18px; border: 8px dashed #8a7a63; background: none; color: #e8dcc8; }
 .cardBack:hover { background: #33291f; border-color: #e0a82e; }
 .cardBack:focus-visible { outline-offset: -8px; }
 .cardFront { display: flex; flex-direction: column; height: 100%; padding: 18px; color: white; text-align: center; outline: 0; }
+.poster { display: none; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.withPoster .poster { display: block; }
+.withPoster .cardFront { position: relative; background: linear-gradient(transparent 35%, rgba(0, 0, 0, 0.9) 68%); }
+.withPoster .title { font-size: 1.1em; margin-bottom: 2px; }
+.withPoster .director { margin-bottom: 10px; font-size: 0.9em; }
+.withPoster .year:not(:empty) { align-self: center; padding: 0 14px; border-radius: 8px; background: rgba(0, 0, 0, 0.8); }
 .year { min-height: 1.5em; margin: 0; font-size: 1.7em; font-weight: 700; color: #ffd978; }
 .title { margin: auto 0 8px; font-size: 1.35em; line-height: 1.25; overflow-wrap: break-word; }
 .director { margin: 0 0 auto; opacity: 0.85; }
